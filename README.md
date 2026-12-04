@@ -20,6 +20,9 @@ An exploration of 1950s pattern recognition and cognitive architectures applied 
      - **Cognitive Demons:** 10 digit detectors (`0–9`) whose attention weights over the Feature Demons are solved via regularized least squares.
      - **Decision Demon:** Selects the Cognitive Demon with the highest weighted evidence and outputs the top geometric features driving the decision.
 
+##Outputs
+![Classical AI Benchmark and Decision Traces](results/comparison_and_traces.png?v=2)
+
 ## Project Structure
 
 ```text
