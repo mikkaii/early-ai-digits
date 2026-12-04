@@ -36,7 +36,7 @@ class InteractiveDigitApp:
         self.bag_of_patches.fit(x_train, y_train)
 
         self.pandemonium = PandemoniumClassifier(
-            num_classes=10, learning_rate=0.05, epochs=50, seed=42
+            num_classes=10, reg_lambda=1.0
         )
         self.pandemonium.fit(x_train, y_train)
 
@@ -179,8 +179,8 @@ class InteractiveDigitApp:
 
     def _preprocess_to_8x8(self):
         """
-        Crops the drawn bounding box, centers the digit inside a padded square,
-        and block-averages down to an 8x8 image matching sklearn's digits dataset.
+        Crops the drawn bounding box, centers by center-of-mass inside a padded square,
+        and block-averages down to an 8x8 image matching the training distribution.
         """
         ys, xs = np.where(self.hi_res > 0.05)
         if len(xs) == 0 or len(ys) == 0:
@@ -190,15 +190,23 @@ class InteractiveDigitApp:
         min_y, max_y = ys.min(), ys.max()
         crop = self.hi_res[min_y : max_y + 1, min_x : max_x + 1]
 
-        # Pad into a square with ~20% margin around the digit
+        # Pad into a square with ~22% margin
         h, w = crop.shape
-        side = int(max(h, w) * 1.35)
-        side = max(side, 8)
+        side = max(int(max(h, w) * 1.28), 8)
         square = np.zeros((side, side), dtype=np.float64)
 
         offset_y = (side - h) // 2
         offset_x = (side - w) // 2
         square[offset_y : offset_y + h, offset_x : offset_x + w] = crop
+
+        # Shift so ink center-of-mass sits at the exact center of the square
+        mass = np.sum(square) + 1e-12
+        grid_y, grid_x = np.indices((side, side))
+        com_y = np.sum(grid_y * square) / mass
+        com_x = np.sum(grid_x * square) / mass
+        shift_y = int(round((side / 2.0) - com_y))
+        shift_x = int(round((side / 2.0) - com_x))
+        square = np.roll(square, shift=(shift_y, shift_x), axis=(0, 1))
 
         # Downsample square to 8x8 via area averaging
         small = np.zeros((8, 8), dtype=np.float64)
@@ -212,7 +220,7 @@ class InteractiveDigitApp:
 
         peak = np.max(small)
         if peak > 0:
-            small = small / peak
+            small = np.clip((small / peak) ** 0.85, 0.0, 1.0)
         return small
 
     def _render_preview(self, img_8x8):

@@ -3,11 +3,12 @@ import numpy as np
 
 class MultiClassPerceptron:
     """
-    Rosenblatt (1958) Multi-Class Perceptron implemented using only standard Python and NumPy.
-    Maintains one weight vector w_c and bias b_c per digit class c in {0..9}.
+    Averaged Multi-Class Perceptron implemented using only standard Python and NumPy.
+    Maintains one weight vector w_c and bias b_c per digit class c in {0..9},
+    averaging weights across all training steps to prevent boundary oscillation.
     """
 
-    def __init__(self, num_classes=10, learning_rate=0.05, epochs=30, seed=42):
+    def __init__(self, num_classes=10, learning_rate=0.1, epochs=40, seed=42):
         self.num_classes = num_classes
         self.learning_rate = learning_rate
         self.epochs = epochs
@@ -21,32 +22,42 @@ class MultiClassPerceptron:
         num_features = height * width
         x_flat = x_train.reshape(num_samples, num_features)
 
-        self.weights = rng.normal(0.0, 0.01, size=(self.num_classes, num_features))
-        self.biases = np.zeros(self.num_classes, dtype=np.float64)
+        w = np.zeros((self.num_classes, num_features), dtype=np.float64)
+        b = np.zeros(self.num_classes, dtype=np.float64)
+
+        w_sum = np.zeros_like(w)
+        b_sum = np.zeros_like(b)
+        step_count = 0
 
         for epoch in range(self.epochs):
             indices = rng.permutation(num_samples)
+            lr = self.learning_rate / (1.0 + 0.05 * epoch)
             errors = 0
 
             for idx in indices:
                 x_vec = x_flat[idx]
                 true_label = int(y_train[idx])
 
-                # Compute raw activation scores for all 10 classes
-                scores = np.dot(self.weights, x_vec) + self.biases
+                scores = np.dot(w, x_vec) + b
                 pred_label = int(np.argmax(scores))
 
-                # Classic perceptron update on misclassification
                 if pred_label != true_label:
-                    self.weights[true_label] += self.learning_rate * x_vec
-                    self.biases[true_label] += self.learning_rate
+                    w[true_label] += lr * x_vec
+                    b[true_label] += lr
 
-                    self.weights[pred_label] -= self.learning_rate * x_vec
-                    self.biases[pred_label] -= self.learning_rate
+                    w[pred_label] -= lr * x_vec
+                    b[pred_label] -= lr
                     errors += 1
+
+                w_sum += w
+                b_sum += b
+                step_count += 1
 
             if errors == 0:
                 break
+
+        self.weights = w_sum / max(step_count, 1)
+        self.biases = b_sum / max(step_count, 1)
 
     def predict_scores(self, x_images):
         num_samples = x_images.shape[0]
@@ -58,7 +69,6 @@ class MultiClassPerceptron:
         return np.argmax(scores, axis=1)
 
     def explain_prediction(self, image):
-        """Returns class activations and the top positive/negative pixel contributors."""
         x_vec = image.flatten()
         scores = np.dot(self.weights, x_vec) + self.biases
         pred_class = int(np.argmax(scores))

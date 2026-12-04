@@ -80,8 +80,8 @@ def main():
     x_train, x_test, y_train, y_test = load_digit_dataset(name="digits", test_size=0.2, random_state=42)
 
     perceptron = MultiClassPerceptron(num_classes=10, learning_rate=0.05, epochs=35, seed=42)
-    bag_of_patches = BagOfPatchesClassifier(patch_size=3, num_clusters=36, num_classes=10, random_state=42)
-    pandemonium = PandemoniumClassifier(num_classes=10, learning_rate=0.05, epochs=50, seed=42)
+    bag_of_patches = BagOfPatchesClassifier(patch_size=3, num_clusters=64, num_classes=10, random_state=42)
+    pandemonium = PandemoniumClassifier(num_classes=10, reg_lambda=1.0)
 
     acc_p, time_p, _ = evaluate_model("Perceptron", perceptron, x_train, y_train, x_test, y_test)
     acc_b, time_b, _ = evaluate_model("Bag of Patches", bag_of_patches, x_train, y_train, x_test, y_test)
