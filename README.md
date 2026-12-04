@@ -20,7 +20,8 @@ An exploration of 1950s pattern recognition and cognitive architectures applied 
      - **Cognitive Demons:** 10 digit detectors (`0–9`) whose attention weights over the Feature Demons are solved via regularized least squares.
      - **Decision Demon:** Selects the Cognitive Demon with the highest weighted evidence and outputs the top geometric features driving the decision.
 
-## Interactive Drawing App (`src/interactive_app.py`)
+## Interactive Drawing App 
+(`src/interactive_app.py`)
 
 A desktop Tkinter interface for testing all three trained models live on hand-drawn digits:
 
