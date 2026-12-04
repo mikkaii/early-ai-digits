@@ -20,15 +20,29 @@ An exploration of 1950s pattern recognition and cognitive architectures applied 
      - **Cognitive Demons:** 10 digit detectors (`0–9`) whose attention weights over the Feature Demons are solved via regularized least squares.
      - **Decision Demon:** Selects the Cognitive Demon with the highest weighted evidence and outputs the top geometric features driving the decision.
 
-##Outputs
+## Interactive Drawing App (`src/interactive_app.py`)
+
+A desktop Tkinter interface for testing all three trained models live on hand-drawn digits:
+
+- **240×240 Drawing Canvas:** Draw any digit (`0–9`) with a mouse or stylus; predictions update automatically on stroke release or via the **Predict Digit** button.
+- **Center-of-Mass Preprocessing & Preview:** Crops the drawn bounding box, aligns the ink by its center of mass inside a padded square, and downsamples it to an $8 \times 8$ grid shown live below the canvas.
+- **Live Decision Audit Trail:** Displays side-by-side predictions alongside each model's internal reasoning—including Perceptron activation margins, Bag-of-Patches cosine similarity and top stroke cluster IDs, and Pandemonium's loudest Cognitive Demon and top Feature Demon shrieks.
+
+## Outputs
+
+### Model Benchmark & Decision Traces
 ![Classical AI Benchmark and Decision Traces](results/comparison_and_traces.png?v=2)
+
+### Interactive Drawing Pad Preview
+![Interactive Digit Classifier Screenshot](results/user_text_generation.png)
 
 ## Project Structure
 
 ```text
 early-ai-digits/
 ├── results/
-│   └── comparison_and_traces.png   # Benchmark accuracy chart and model inspection plots
+│   ├── comparison_and_traces.png   # Benchmark accuracy chart and model inspection plots
+│   └── user_text_generation.png    # Screenshot of the interactive Tkinter drawing pad
 ├── src/
 │   ├── data_loader.py              # Loads 8x8 Digits (default) or 28x28 MNIST with stratified split
 │   ├── perceptron.py               # Pure Python + NumPy Averaged Multi-Class Perceptron
